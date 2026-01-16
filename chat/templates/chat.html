@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secur Bank AI - Banking Chatbot</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #121212 0%, #1e1e1e 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .bank-logo {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #2d3748 0%, #4a5568 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            color: #63b3ed;
+            font-weight: bold;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        h1 {
+            font-size: 32px;
+            font-weight: 700;
+            color: #ffffff;
+        }
+        
+        .tagline {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-top: 5px;
+            color: #a0aec0;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 30px;
+        }
+        
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .info-panel {
+            background: #2d3748;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+            border: 1px solid #4a5568;
+        }
+        
+        .panel-title {
+            color: #63b3ed;
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #4a5568;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin: 24px 0;
+        }
+        
+        .feature-card {
+            background: #374151;
+            padding: 16px;
+            border-radius: 12px;
+            border-left: 4px solid #4299e1;
+            transition: all 0.3s ease;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 16px rgba(66, 153, 225, 0.2);
+            background: #4a5568;
+        }
+        
+        .feature-card i {
+            color: #63b3ed;
+            font-size: 20px;
+            margin-bottom: 8px;
+        }
+        
+        .feature-card h4 {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 4px;
+            color: #e2e8f0;
+        }
+        
+        .feature-card p {
+            font-size: 13px;
+            color: #a0aec0;
+        }
+        
+        .chat-container {
+            background: #2d3748;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 6px 24px rgba(0, 0, 0, 0.3);
+            display: flex;
+            flex-direction: column;
+            height: 700px;
+            border: 1px solid #4a5568;
+        }
+        
+        .chat-header {
+            background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 100%);
+            color: white;
+            padding: 20px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #4a5568;
+        }
+        
+        .chat-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #e2e8f0;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            padding: 24px;
+            overflow-y: auto;
+            background: #1a202c;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .message {
+            display: flex;
+            animation: slideIn 0.3s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .message.bot {
+            justify-content: flex-start;
+        }
+        
+        .message.user {
+            justify-content: flex-end;
+        }
+        
+        .message-content {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 12px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+        
+        .message.bot .message-content {
+            background: #374151;
+            color: #e2e8f0;
+            border: 1px solid #4a5568;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            max-width: 85%;
+        }
+        
+        .message.user .message-content {
+            background: linear-gradient(135deg, #2b6cb0 0%, #4299e1 100%);
+            color: white;
+            border: 1px solid #3182ce;
+        }
+        
+        .ai-response {
+            line-height: 1.6;
+        }
+
+        .ai-response p {
+            margin: 6px 0;
+            color: #e2e8f0;
+            font-size: 14px;
+        }
+
+        .ai-response p:first-child {
+            margin-top: 0;
+        }
+
+        .ai-response p:last-child {
+            margin-bottom: 0;
+        }
+        
+        .ai-response strong {
+            color: #90cdf4;
+        }
+        
+        .bank-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 12px 0;
+            font-size: 12px;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 1px solid #4a5568;
+            background: #2d3748;
+        }
+        
+        .bank-table th {
+            background: #1b263b;
+            color: #63b3ed;
+            padding: 10px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #4299e1;
+            font-size: 12px;
+        }
+        
+        .bank-table td {
+            padding: 10px;
+            border-bottom: 1px solid #4a5568;
+            color: #e2e8f0;
+            vertical-align: middle;
+        }
+        
+        .bank-table tr:nth-child(even) td {
+            background-color: #374151;
+        }
+        
+        .bank-table tr:hover td {
+            background-color: #4a5568;
+        }
+        
+        .bank-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .bank-table .highlight {
+            background-color: #1e3a5f !important;
+            font-weight: 600;
+            color: #90cdf4;
+        }
+        
+        .bank-table .interest-cell {
+            color: #68d391;
+            font-weight: 600;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 12px 16px;
+            background: #374151;
+            border: 1px solid #4a5568;
+            border-radius: 12px;
+            width: fit-content;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+        
+        .typing-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #a0aec0;
+            border-radius: 50%;
+            margin: 0 3px;
+            animation: typing 1.4s infinite;
+        }
+        
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+        
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+        
+        @keyframes typing {
+            0%, 60%, 100% { opacity: 0.3; }
+            30% { opacity: 1; }
+        }
+        
+        .chat-input-area {
+            padding: 16px 24px;
+            border-top: 1px solid #4a5568;
+            display: flex;
+            gap: 12px;
+            background: #2d3748;
+        }
+        
+        .chat-input {
+            flex: 1;
+            padding: 12px 16px;
+            border: 1px solid #4a5568;
+            border-radius: 8px;
+            font-size: 15px;
+            font-family: inherit;
+            background: #1a202c;
+            color: #e2e8f0;
+        }
+        
+        .chat-input:focus {
+            outline: none;
+            border-color: #4299e1;
+            box-shadow: 0 0 0 3px rgba(66, 153, 225, 0.2);
+            background: #2d3748;
+        }
+        
+        .chat-input::placeholder {
+            color: #a0aec0;
+        }
+        
+        .send-btn {
+            background: linear-gradient(135deg, #2b6cb0 0%, #4299e1 100%);
+            color: white;
+            border: none;
+            width: 44px;
+            height: 44px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 18px;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .send-btn:hover:not(:disabled) {
+            box-shadow: 0 6px 16px rgba(66, 153, 225, 0.3);
+            transform: translateY(-2px);
+        }
+        
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .scrollbar-custom::-webkit-scrollbar {
+            width: 6px;
+        }
+        
+        .scrollbar-custom::-webkit-scrollbar-track {
+            background: #2d3748;
+        }
+        
+        .scrollbar-custom::-webkit-scrollbar-thumb {
+            background: #4a5568;
+            border-radius: 3px;
+        }
+        
+        .scrollbar-custom::-webkit-scrollbar-thumb:hover {
+            background: #63b3ed;
+        }
+        
+        .welcome-box {
+            padding: 16px;
+            background: linear-gradient(135deg, #374151 0%, #4a5568 100%);
+            border-radius: 12px;
+            border-left: 4px solid #4299e1;
+            margin: 12px 0;
+        }
+        
+        .warning-box {
+            background: #742a2a;
+            color: #fed7d7;
+            padding: 12px 16px;
+            border-radius: 8px;
+            border-left: 4px solid #f56565;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+        
+        .ai-offline-hint {
+            background: rgba(245, 158, 11, 0.2);
+            color: #f6ad55;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin: 8px 0;
+            font-size: 12px;
+            border-left: 3px solid #f6ad55;
+            display: none;
+        }
+        
+        .ai-offline-hint.show {
+            display: block;
+        }
+        
+        .ai-offline-hint code {
+            background: rgba(0, 0, 0, 0.3);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 11px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo-section">
+                <div class="bank-logo">SB</div>
+                <div>
+                    <h1>Secur Bank AI</h1>
+                    <div class="tagline">⚡ Fast Banking Intelligence</div>
+                </div>
+            </div>
+            <div style="font-size: 12px; color: #a0aec0; text-align: right;">
+                <div>🤖 AI: Mistral via Ollama</div>
+                <div>🏦 Data: Real-time CSV</div>
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="main-content">
+            <!-- Info Panel -->
+            <div class="info-panel">
+                <h2 class="panel-title">💼 Services</h2>
+                
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <i class="fas fa-car"></i>
+                        <h4>Car Loans</h4>
+                        <p>Fast approval</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-home"></i>
+                        <h4>Home Loans</h4>
+                        <p>Best rates</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-hand-holding-usd"></i>
+                        <h4>Personal Loans</h4>
+                        <p>Easy terms</p>
+                    </div>
+                    <div class="feature-card">
+                        <i class="fas fa-language"></i>
+                        <h4>Multilingual</h4>
+                        <p>Eng/मराठी/हिंदी</p>
+                    </div>
+                </div>
+
+                <div class="welcome-box" style="margin-top: 20px;">
+                    <p style="color: #a0aec0; font-size: 13px; margin: 0;">
+                        <strong>📝 Try These:</strong><br>
+                        ✅ "what you can do"<br>
+                        ✅ "I earn 40000, car loan"<br>
+                        ✅ "मला कार लोन हवा"<br>
+                        ✅ "होम लोन की जानकारी"
+                    </p>
+                </div>
+                
+                <div id="ollamaHint" class="ai-offline-hint">
+                    <strong>⚠️ AI Brain Not Started</strong><br>
+                    Run this in terminal: <code>ollama serve</code>
+                    <br><small>Then refresh this page</small>
+                </div>
+            </div>
+            
+            <!-- Chat Container -->
+            <div class="chat-container">
+                <div class="chat-header">
+                    <h2><i class="fas fa-comments"></i> Secur Bank AI</h2>
+                    <span id="headerStatus" style="font-size: 12px; background: rgba(76,215,80,0.3); padding: 4px 8px; border-radius: 4px; color: #68d391;">
+                        <i class="fas fa-circle" style="font-size: 8px;"></i> Online
+                    </span>
+                </div>
+                
+                <div class="chat-messages scrollbar-custom" id="chatMessages">
+                    <div class="message bot">
+                        <div class="message-content">
+                            <div class="ai-response">
+                                <p><strong>💼 Welcome to Secur Bank AI!</strong></p>
+                                <p style="margin-top: 8px;">I help you find the best loans instantly. Ask about:</p>
+                                <p style="margin-top: 8px; font-size: 13px;">🚗 Car Loans | 🏠 Home Loans | 💰 Personal Loans</p>
+                                <p style="margin-top: 8px; font-size: 12px; color: #90cdf4;">💡 Try: "what you can do" or "मला मदत हवी"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-area">
+                    <input 
+                        type="text" 
+                        class="chat-input" 
+                        id="userInput" 
+                        placeholder="Ask about loans... 🏦 English/मराठी/हिंदी" 
+                        onkeyup="handleKeyPress(event)"
+                    >
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const userInput = document.getElementById('userInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const headerStatus = document.getElementById('headerStatus');
+        const ollamaHint = document.getElementById('ollamaHint');
+        
+        const typingIndicator = document.createElement('div');
+        typingIndicator.className = 'typing-indicator';
+        typingIndicator.id = 'typingIndicator';
+        typingIndicator.innerHTML = '<span class="typing-dot"></span><span class="typing-dot"></span><span class="typing-dot"></span>';
+
+        // Global Ollama status
+        let ollamaOnline = false;
+        let lastOllamaCheck = 0;
+
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        function updateStatus(online, message = null) {
+            if (message) {
+                headerStatus.innerHTML = `<i class="fas fa-circle" style="font-size: 8px;"></i> ${message}`;
+            } else {
+                headerStatus.innerHTML = online 
+                    ? '<i class="fas fa-circle" style="font-size: 8px;"></i> AI Online'
+                    : '<i class="fas fa-circle" style="font-size: 8px;"></i> AI Offline';
+            }
+            
+            headerStatus.style.background = online 
+                ? 'rgba(76,215,80,0.3)' 
+                : 'rgba(245,101,101,0.3)';
+            headerStatus.style.color = online 
+                ? '#68d391' 
+                : '#fc8181';
+            
+            // Show/hide Ollama hint
+            if (ollamaHint) {
+                if (!online) {
+                    ollamaHint.classList.add('show');
+                } else {
+                    ollamaHint.classList.remove('show');
+                }
+            }
+        }
+
+        async function checkOllamaStatus(force = false) {
+            // Only check every 30 seconds unless forced
+            const now = Date.now();
+            if (!force && (now - lastOllamaCheck < 30000)) {
+                return ollamaOnline;
+            }
+            
+            lastOllamaCheck = now;
+            
+            try {
+                // Try to check Ollama status
+                const response = await fetch('http://127.0.0.1:11434/api/tags', {
+                    method: 'GET',
+                    mode: 'no-cors'
+                });
+                
+                // If we get here, Ollama is reachable (no-cors won't throw on network error)
+                ollamaOnline = true;
+                updateStatus(true);
+                return true;
+            } catch (error) {
+                // Try alternative method
+                try {
+                    // Create a timeout promise
+                    const timeoutPromise = new Promise((_, reject) => 
+                        setTimeout(() => reject(new Error('Timeout')), 2000)
+                    );
+                    
+                    // Try to fetch with a timeout
+                    const fetchPromise = fetch('http://localhost:11434/api/tags');
+                    await Promise.race([fetchPromise, timeoutPromise]);
+                    
+                    ollamaOnline = true;
+                    updateStatus(true);
+                    return true;
+                } catch (e) {
+                    ollamaOnline = false;
+                    updateStatus(false, 'Start Ollama');
+                    return false;
+                }
+            }
+        }
+
+        function addMessage(text, isUser) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message ' + (isUser ? 'user' : 'bot');
+            
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'message-content';
+            
+            if (isUser) {
+                contentDiv.textContent = text;
+            } else {
+                contentDiv.innerHTML = text;
+            }
+            
+            msgDiv.appendChild(contentDiv);
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTyping() {
+            typingIndicator.style.display = 'block';
+            chatMessages.appendChild(typingIndicator);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function hideTyping() {
+            typingIndicator.style.display = 'none';
+            if (typingIndicator.parentNode) {
+                typingIndicator.parentNode.removeChild(typingIndicator);
+            }
+        }
+
+        async function sendMessage() {
+            const msg = userInput.value.trim();
+            if (!msg || sendBtn.disabled) return;
+            
+            addMessage(msg, true);
+            userInput.value = '';
+            sendBtn.disabled = true;
+            showTyping();
+
+            try {
+                const csrftoken = getCookie('csrftoken');
+                const response = await fetch('/chat-api/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken,
+                    },
+                    body: JSON.stringify({ message: msg })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const data = await response.json();
+                hideTyping();
+                
+                if (data.reply) {
+                    addMessage(data.reply, false);
+                    updateStatus(true);
+                } else {
+                    addMessage('<p>Sorry, I couldn\'t process your request.</p>', false);
+                }
+                
+            } catch (error) {
+                hideTyping();
+                console.error('Error:', error);
+                
+                // Check if it's a connection error
+                const errorMsg = error.message.includes('Failed to fetch') || error.message.includes('Network')
+                    ? '<p>⚠️ Connection error. Please check your internet connection.</p>'
+                    : '<p>⚠️ Server error. Please try again in a moment.</p>';
+                
+                addMessage(errorMsg, false);
+                
+                // Also check Ollama status on error
+                await checkOllamaStatus(true);
+            }
+            
+            sendBtn.disabled = false;
+            userInput.focus();
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') sendMessage();
+        }
+
+        async function checkBackendHealth() {
+            try {
+                const csrftoken = getCookie('csrftoken');
+                const response = await fetch('/chat-api/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'X-CSRFToken': csrftoken,
+                    },
+                    body: JSON.stringify({ message: 'ping' })
+                });
+                
+                if (response.ok) {
+                    updateStatus(ollamaOnline, ollamaOnline ? 'AI Online' : 'Backend Only');
+                    return true;
+                }
+                return false;
+            } catch {
+                updateStatus(false, 'Offline');
+                return false;
+            }
+        }
+
+        // Initialize on page load
+        window.addEventListener('load', async () => {
+            // Check backend first
+            await checkBackendHealth();
+            
+            // Check Ollama status (with slight delay)
+            setTimeout(() => checkOllamaStatus(true), 1000);
+            
+            userInput.focus();
+            
+            // Auto-check Ollama every minute
+            setInterval(() => checkOllamaStatus(), 60000);
+            
+            // Check backend every 30 seconds
+            setInterval(checkBackendHealth, 30000);
+        });
+
+        // Add a helpful tooltip for Ollama status
+        headerStatus.title = "Green: AI is running\nRed: AI needs to be started\nRun 'ollama serve' in terminal";
+        headerStatus.style.cursor = 'help';
+        
+        // Make the hint clickable to check Ollama again
+        if (ollamaHint) {
+            ollamaHint.style.cursor = 'pointer';
+            ollamaHint.onclick = () => checkOllamaStatus(true);
+            ollamaHint.title = "Click to check Ollama status again";
+        }
+    </script>
+</body>
+</html>
